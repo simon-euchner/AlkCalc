@@ -13,6 +13,7 @@
 #include "../GAUSSQ/inc/gaussq.h"
 #include "../BSPLINES/inc/bsplines.h"
 #include "../EIGLAPACK/inc/eiglapack.h"
+#include "../MVMBLAS/inc/mvmblas.h"
 
 /* Data type to store data for eigensolver */
 typedef struct eigensolver_data_s {
@@ -277,7 +278,6 @@ static eigensolver_data *eigensolver_data_init(void) {
     free(hs); hs = NULL;
     free(vnikx); vnikx = NULL;
     free(work); work = NULL;
-    free(xKM); xKM = NULL;
     free(K); K = NULL;
     free(W); W = NULL;
     free(wKM); wKM = NULL;
@@ -304,7 +304,8 @@ static void solve(eigensolver_data *data) {
     int8_t phase;
     int32_t n, ka, kb, ldab, ldbb, ldq, il, iu, ldz, m, *iwork, *ifail, info, i,
             j;
-    double *ab, *bb, *q, *w, *z, *work, iC;
+    double *ab, *bb, *Hcpy, *Mcpy, *q, *w, *z, *work, alpha, beta, *y, zTHz,
+           zTMz, iC;
     clock_t tstart, tend;
 
     /* Start measurement of execution time */
@@ -327,19 +328,54 @@ static void solve(eigensolver_data *data) {
     m = iu - il + 1; /* m = nmax - nl + 1 >= nl - nl + 1 = 1 */
 
     /* Allocate memory */
+    Hcpy = (double *)malloc(ldab * n * sizeof(double));
+    Mcpy = (double *)malloc(ldbb * n * sizeof(double));
     q = (double *)malloc(ldq * n * sizeof(double));
     w = (double *)malloc(n * sizeof(double));
     z = (double *)malloc(n * m * sizeof(double));
     work = (double *)malloc(7 * n * sizeof(double));
+    y = (double *)malloc(n * sizeof(double));
     iwork = (int32_t *)malloc(5 * n * sizeof(int32_t));
     ifail = (int32_t *)malloc(n * sizeof(int32_t));
 
     /* Print condition number of mass matrix M for precision estimates */
     printf("CONDITION NUMBER OF MASS MATRIX: %1.1E\n\n", cond(data));
 
+    /* Copy H and M for later use (DSBGVX overwrites them) */
+    for (i = 0; i < ldab * n; i++) { Hcpy[i] = ab[i]; }
+    for (i = 0; i < ldbb * n; i++) { Mcpy[i] = bb[i]; }
+
     /* Solve generalised eigenvalue problem using DSBGVX from LAPACK */
     dsbgvx_c(&n, &ka, &kb, ab, &ldab, bb, &ldbb, q, &ldq, &il, &iu, &m, w, z,
              &ldz, work, iwork, ifail, &info);
+
+    /* Check status of DSBGVX */
+    if (info) {
+        ERROR("DSBGVX FAILED WITH INFO = %" PRId32 " (N = %" PRId32 ")",
+              info, n);
+    }
+
+    /* Replace w by Rayleigh quotients: w = (zT * H * z) / (zT * M * z)       *
+     *                                                                        *
+     * The Rayleigh quotient R(z) = (zT * H * z) / (zT * M * z) is stationary *
+     * at every eigenvector of the generalised eigenvalue problem             *
+     * H * z = E * M * z. Hence, if a computed eigenvector z has an error of  *
+     * order eps, R(z) differs from the exact eigenvalue only by an error of  *
+     * order eps**2. Evaluating R(z) with the original matrices H and M       *
+     * therefore typically yields more accurate eigenvalues than the ones     *
+     * directly returned by DSBGVX. This is most pronounced for high l: the   *
+     * centrifugal barrier l * (l + 1) / r**2 makes the norm of H large, and  *
+     * the absolute eigenvalue errors of DSBGVX grow with it, whereas the     *
+     * error of R(z) is governed by the (squared) error of z.                 */
+    alpha = 1.; beta = 0.;
+    for (i = 0; i < m; i++) {
+        dsbmv_c(&n, &ka, &alpha, Hcpy, &ldab, z + n * i, &beta, y);
+        zTHz = 0.; zTMz = 0.;
+        for (j = 0; j < n; j++) { zTHz += z[n * i + j] * y[j]; }
+        dsbmv_c(&n, &kb, &alpha, Mcpy, &ldbb, z + n * i, &beta, y);
+        for (j = 0; j < n; j++) { zTMz += z[n * i + j] * y[j]; }
+        w[i] = zTHz / zTMz; /* Overwrite eigenvalue */
+    }
 
     /* Compute and save total execution time */
     tend = clock(); data->runtime = (tend - tstart) / (double)CLOCKS_PER_SEC;
@@ -368,10 +404,13 @@ static void solve(eigensolver_data *data) {
     /* Clean up */
     free(iwork); iwork = NULL;
     free(ifail); ifail = NULL;
+    free(Hcpy); Hcpy = NULL;
+    free(Mcpy); Mcpy = NULL;
     free(q); q = NULL;
     free(w); w = NULL;
     free(z); z = NULL;
     free(work); work = NULL;
+    free(y); y = NULL;
 
     /* Save knot data: information on B-splines, knots, and step sizes */
     save_knotdata(data);
