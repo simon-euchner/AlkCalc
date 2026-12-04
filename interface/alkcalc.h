@@ -125,6 +125,27 @@ double alkcalc_rp(const char *species, int32_t nb, int32_t lb, double jb,
                   double p, int32_t nk, int32_t lk, double jk);
 
 /* -------------------------------------------------------------------------- *
+ * Radial dipole matrix element including core-polarisation correction        *
+ * (see theory/theory.pdf, section Manual)                                    *
+ * The correction is switched off for RCD <= 0 in interface/species.dat, and  *
+ * the result is equal to alkcalc_rp with p = 1 for the power p.              *
+ *                                                                            *
+ * species : String specifying atom/ion species                               *
+ * nb      : Principal quantum number of bra                                  *
+ * lb      : Orbital angular momentum l = 0, 1, ..., n - 1 of bra             *
+ * sb      : Spin of bra (Not an argument, since s = 1 / 2!)                  *
+ * jb      : Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 *
+ *           of bra                                                           *
+ * nk      : Principal quantum number of ket                                  *
+ * lk      : Orbital angular momentum l = 0, 1, ..., n - 1 of ket             *
+ * sk      : Spin of ket (Not an argument, since s = 1 / 2!)                  *
+ * jk      : Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 *
+ *           of ket                                                           *
+ * -------------------------------------------------------------------------- */
+double alkcalc_rdip(const char *species, int32_t nb, int32_t lb, double jb,
+                    int32_t nk, int32_t lk, double jk);
+
+/* -------------------------------------------------------------------------- *
  * Clebsch-Gordan coefficients (see theory/theory.pdf, section Manual)        *
  * -------------------------------------------------------------------------- */
 alkcalc_cg alkcalc_cj1m1j2m2jmj(double j1, double m1, double j2, double m2,

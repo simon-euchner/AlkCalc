@@ -31,6 +31,7 @@
 static void move(FILE *, int32_t);
 static inline double parse(const char *, int32_t);
 static alkcalc_cg w3jm(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
+static void read_cppd(const char *, double *, double *);
 static int64_t s64imul(int64_t, int64_t);
 static int64_t ns64imul(int32_t, const int64_t *);
 static int64_t s64iadd(int64_t, int64_t);
@@ -413,6 +414,29 @@ double alkcalc_rp(const char *species, int32_t nb, int32_t lb, double jb,
     alkcalc_state_free(ket); ket = NULL;
 
     return rp;
+}
+
+/* -------------------------------------------------------------------------- *
+ * Radial dipole matrix element including core-polarisation correction        *
+ * (see theory/theory.pdf, section Manual)                                    *
+ * The correction is switched off for RCD <= 0 in interface/species.dat, and  *
+ * the result is equal to alkcalc_rp with p = 1 for the power p.              *
+ *                                                                            *
+ * species : String specifying atom/ion species                               *
+ * nb      : Principal quantum number of bra                                  *
+ * lb      : Orbital angular momentum l = 0, 1, ..., n - 1 of bra             *
+ * sb      : Spin of bra (Not an argument, since s = 1 / 2!)                  *
+ * jb      : Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 *
+ *           of bra                                                           *
+ * nk      : Principal quantum number of ket                                  *
+ * lk      : Orbital angular momentum l = 0, 1, ..., n - 1 of ket             *
+ * sk      : Spin of ket (Not an argument, since s = 1 / 2!)                  *
+ * jk      : Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 *
+ *           of ket                                                           *
+ * -------------------------------------------------------------------------- */
+double alkcalc_rdip(const char *species, int32_t nb, int32_t lb, double jb,
+                    int32_t nk, int32_t lk, double jk) {
+    return 0.;
 }
 
 /* -------------------------------------------------------------------------- *
@@ -820,6 +844,45 @@ static inline double parse(const char *str, int32_t nd) {
     while (++i < 0) r *= .1;
 
     return r;
+}
+
+/* Read core-polarisation parameters for dipole matrix elements               */
+static void read_cppd(const char *species, double *alphad, double *rcd) {
+
+    char id[101];
+    int c;
+    FILE *fd;
+
+    /* Open data file */
+    if (!(fd = fopen(PATH_TO_ALKCALC "interface/species.dat", "r"))) {
+        ERROR("COULD NOT OPEN INTERFACE/SPECIES.DAT FOR READING");
+    }
+
+    /* Search for identifier corresponding to species */
+    id[0] = '*';
+    while (strcmp(species, id)) {
+        while ((c = fgetc(fd)) != EOF && c != '$');
+        if (c == EOF) {
+            ERROR("REQUESTED SPECIES %s IS NOT KNOWN", species);
+        }
+        (void)fgetc(fd);
+        (void)fscanf(fd, "ID %100s ", id);
+    }
+
+    /* Skip tables with parameters in interface/species.dat */
+    while ((c = fgetc(fd)) != '=');
+    move(fd, 1);
+    while ((c = fgetc(fd)) != '=');
+    move(fd, 1);
+
+    /* Move file pointer and read alphad and rcd */
+    move(fd, 2);
+    (void)fscanf(fd, "ALPHAD %lf ", alphad);
+    move(fd, 2);
+    (void)fscanf(fd, "RCD %lf ", rcd);
+
+    /* Close file */
+    fclose(fd); fd = NULL;
 }
 
 /* Wigner's 3jm symbols (arguments must be TWICE the desired arguments)       */
