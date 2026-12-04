@@ -55,9 +55,10 @@ solve: ${TMP}/slv${TMSTMP}
 	- @${TMP}/slv${TMSTMP}
 	@rm -f ${TMP}/slv${TMSTMP}
 ${TMP}/slv${TMSTMP}: ${OBJ}/${F0}.o ${OBJ}/${F1}.o ${OBJ}/${F2}.o ${OBJ}/${F3}.o
-	@${LD} -o ${TMP}/slv${TMSTMP} -L${GAQ}/ -L${BSP}/ -L${ELA}/ \
+	@${LD} -o ${TMP}/slv${TMSTMP} -L${GAQ}/ -L${BSP}/ -L${ELA}/ -L${MVB}/ \
 	${OBJ}/${F0}.o ${OBJ}/${F1}.o ${OBJ}/${F2}.o ${OBJ}/${F3}.o -lm -lgaussq \
-	-lbsplines -leiglapack -Wl,-rpath,{${GAQ}/,${BSP}/,${ELA}/}
+	-lbsplines -leiglapack -lmvmblas \
+	-Wl,-rpath,{${GAQ}/,${BSP}/,${ELA}/,${MVB}/}
 
 
 ### Compile
