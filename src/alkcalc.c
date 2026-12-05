@@ -555,8 +555,9 @@ double alkcalc_fitof(const char *species, int32_t ni, int32_t li, double ji,
     Efi = alkcalc_Enlsj(species, nf, lf, jf)
         - alkcalc_Enlsj(species, ni, li, ji);
 
-    /* Radial dipole-transition matrix element between (i) and (f) */
-    r = alkcalc_rp(species, ni, li, ji, 1., nf, lf, jf);
+    /* Radial dipole-transition matrix element between (i) and (f)            *
+     * (Uses the function that includes the core-polarisation correction!)    */
+    r = alkcalc_rdip(species, ni, li, ji, nf, lf, jf);
 
     /* Angular factor */
     llp1 = 2 * li + 1; llm1 = 2 * li - 1;
