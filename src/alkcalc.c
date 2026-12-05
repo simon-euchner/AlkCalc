@@ -387,8 +387,11 @@ double alkcalc_rdip(const char *species, int32_t nb, int32_t lb, double jb,
 
     /* Order nRp of Gauss-Legendre quadrature for the matrix Rp               *
      *                                                                        *
-     * This is the point in the code where this order is hard-coded. It can   *
-     * be adjusted by the user, if necessary.                                 */
+     * The integrand is not a polynomial, so the quadrature is not exact.     *
+     * Testing showed that order k is typically already enough. Choosing      *
+     * 2 * k leaves a good safety margin while maintaining a reasonably short *
+     * runtime. This is the point in the code where this order is hard-coded. *
+     * It can be adjusted by the user, if necessary.                          */
     nRp = 2 * bra->k;
 
     /* Compute radial matrix element */
