@@ -35,6 +35,7 @@ static double radmel(alkcalc_state *, alkcalc_state *,
                      int32_t);
 static double power_p(double, const double *);
 static void read_cppd(const char *, double *, double *);
+static double gdip(double, const double *);
 static alkcalc_cg w3jm(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t);
 static int64_t s64imul(int64_t, int64_t);
 static int64_t ns64imul(int32_t, const int64_t *);
@@ -349,8 +350,8 @@ double alkcalc_rp(const char *species, int32_t nb, int32_t lb, double jb,
 /* -------------------------------------------------------------------------- *
  * Radial dipole matrix element including core-polarisation correction        *
  * (see theory/theory.pdf, section Manual)                                    *
- * The correction is switched off for RCD <= 0 in interface/species.dat, and  *
- * the result is equal to alkcalc_rp with p = 1 for the power p.              *
+ * The correction is switched off for RCD <= 0 in interface/species.dat, in   *
+ * which case the result is equal to alkcalc_rp with p = 1 for the power p.   *
  *                                                                            *
  * species : String specifying atom/ion species                               *
  * nb      : Principal quantum number of bra                                  *
@@ -366,7 +367,38 @@ double alkcalc_rp(const char *species, int32_t nb, int32_t lb, double jb,
  * -------------------------------------------------------------------------- */
 double alkcalc_rdip(const char *species, int32_t nb, int32_t lb, double jb,
                     int32_t nk, int32_t lk, double jk) {
-    return 0.;
+
+    int32_t nRp;
+    double params[2], rdip;
+    alkcalc_state *bra, *ket;
+
+    /* Read core polaris. parameters (dipole) from interface/species.dat      *
+     * (params[0] = alphad, params[1] = rcd)                                  */
+    read_cppd(species, params, params + 1);
+
+    /* Without correction, i.e., rcd <= 0 (same as alkcalc_rp for p = 1) */
+    if (params[1] <= 0.) {
+        return alkcalc_rp(species, nb, lb, jb, 1., nk, lk, jk);
+    }
+
+    /* Load states */
+    bra = alkcalc_fnlsj('f', species, nb, lb, jb);
+    ket = alkcalc_fnlsj('p', species, nk, lk, jk);
+
+    /* Order nRp of Gauss-Legendre quadrature for the matrix Rp               *
+     *                                                                        *
+     * This is the point in the code where this order is hard-coded. It can   *
+     * be adjusted by the user, if necessary.                                 */
+    nRp = 2 * bra->k;
+
+    /* Compute radial matrix element */
+    rdip = radmel(bra, ket, gdip, params, nRp);
+
+    /* Clean up */
+    alkcalc_state_free(bra); bra = NULL;
+    alkcalc_state_free(ket); ket = NULL;
+
+    return rdip;
 }
 
 /* -------------------------------------------------------------------------- *
@@ -913,6 +945,22 @@ static void read_cppd(const char *species, double *alphad, double *rcd) {
 
     /* Close file */
     fclose(fd); fd = NULL;
+}
+
+/* Integrand g for radial dipole matrix element with core polaris. correction */
+static double gdip(double t, const double *params) {
+
+    double alphad, rcd, s, g;
+
+    /* Extract core polaris. alphad and dipole cutoff radius rcd */
+    alphad = params[0];
+    rcd = params[1];
+
+    /* g(t) = t - (alphad / t**2) * (1 - exp(-(t / rcd)**3)) [Mar1994] */
+    s = t / rcd;
+    g = t + alphad / (t * t) * expm1(-s * s * s);
+
+    return g;
 }
 
 /* Wigner's 3jm symbols (arguments must be TWICE the desired arguments)       */

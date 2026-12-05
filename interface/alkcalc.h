@@ -127,8 +127,8 @@ double alkcalc_rp(const char *species, int32_t nb, int32_t lb, double jb,
 /* -------------------------------------------------------------------------- *
  * Radial dipole matrix element including core-polarisation correction        *
  * (see theory/theory.pdf, section Manual)                                    *
- * The correction is switched off for RCD <= 0 in interface/species.dat, and  *
- * the result is equal to alkcalc_rp with p = 1 for the power p.              *
+ * The correction is switched off for RCD <= 0 in interface/species.dat, in   *
+ * which case the result is equal to alkcalc_rp with p = 1 for the power p.   *
  *                                                                            *
  * species : String specifying atom/ion species                               *
  * nb      : Principal quantum number of bra                                  *
