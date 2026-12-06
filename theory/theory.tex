@@ -1340,33 +1340,18 @@
     effective nucleus.
 
     In Ref.~\cite{marinescu1994}, $r^{(\mathrm{d})}_\mathrm{c}$ is determined
-    empirically for the alkali-metal atoms. For the singly ionised
+    empirically for the alkali-metal atoms. It is chosen such that the static
+    dipole polarisability of the ground state, computed from the valence
+    transitions, reproduces its experimental value. For the singly ionised
     alkaline-earth-metal atoms, to the best of the author's knowledge, no such
-    values exist in the literature. Similar to Ref.~\cite{marinescu1994},
-    $r^{(\mathrm{d})}_\mathrm{c}$ is therefore determined here such that a
-    single experimentally measured dipole matrix element between energetically
-    low-lying states is reproduced. The values are listed in
-    Tab.~\ref{tab:CutoffRadiiIons}.
-    \begin{table}[t]
-        \centering
-        \caption{\textbf{Empirical cutoff radii
-        $\bm{r^{(\mathrm{d})}_\mathrm{c}}$ for singly ionised
-        alkaline-earth-metal atoms.} Radius $r^{(\mathrm{d})}_\mathrm{c}$ chosen
-        such that the experimentally measured transition dipole matrix element
-        of the given transition is reproduced.}
-        \label{tab:CutoffRadiiIons}
-        \begin{tabular}{llcc}
-            \toprule
-            Species & Transition & $r^{(\mathrm{d})}_\mathrm{c}\slash\aB$ &
-            Reference \\
-            \midrule
-            % TODO: transitions, experimental references and fitted values
-            $^{40}$Ca$^+$  & -- & -- & -- \\
-            $^{88}$Sr$^+$  & -- & -- & -- \\
-            $^{138}$Ba$^+$ & -- & -- & -- \\
-            \bottomrule
-        \end{tabular}
-    \end{table}
+    values exist in the literature. By default, AlkCalc uses the values of
+    Ref.~\cite{marinescu1994} for the alkali-metal atoms, while for the singly
+    ionised alkaline-earth-metal atoms the correction is therefore switched
+    off. For hydrogen the correction is switched off as well. If required,
+    $r^{(\mathrm{d})}_\mathrm{c}$ can be determined by the user, e.g., such that
+    a single experimentally measured dipole matrix element between energetically
+    low-lying states is reproduced, and entered in the file
+    \texttt{interface/species.dat}.
 
     %%% SUBSECTION
     \subsection{Oscillator strengths}
