@@ -1311,17 +1311,18 @@
     \begin{equation}\label{eq:DipoleOperatorCorrected}
         \bm{d}_\mathrm{tot}
         \approx
-        -e\bm{r}
-        \bigg[
+        -e\bm{r}g_\mathrm{d}(r)
+    \,, \ \ \
+        g_\mathrm{d}(r)
+        =
+        1
+        -
+        \frac{\alpha_\mathrm{d}}{4\pii\varepsilon_0r^3}
+        \Big(
             1
             -
-            \frac{\alpha_\mathrm{d}}{4\pii\varepsilon_0r^3}
-            \Big(
-                1
-                -
-                \ee^{-(r\slash r^{(\mathrm{d})}_\mathrm{c})^3}
-            \Big)
-        \bigg]
+            \ee^{-(r\slash r^{(\mathrm{d})}_\mathrm{c})^3}
+        \Big)
     \,.
     \end{equation}
     Here, $r^{(\mathrm{d})}_\mathrm{c}$ is a cutoff radius of the order of the
@@ -1373,20 +1374,35 @@
 
     The so-called \emph{oscillator strength} of a transition from an initial
     state $\bm{\Psi}_\mathrm{i}\equiv\bm{\Psi}_{n,l,s,j,m_j}$ to a final state
-    $\bm{\Psi}_\mathrm{f}\equiv\bm{\Psi}_{n',l',s',j,m'_j}$ is
+    $\bm{\Psi}_\mathrm{f}\equiv\bm{\Psi}_{n',l',s',j',m'_j}$ is
     \cite{friedrich2017}
     \begin{equation}
         f_{\mathrm{i}\to\mathrm{f}}
         =
         \sum^{j'}_{m'_j=-j'}
         \frac{2}{3} \bar{E}_\mathrm{f,i}
-        \abs*{\langle\bm{\Psi}_\mathrm{f},
-                     \bm{r}\slash\aB\bm{\Psi}_\mathrm{i}\rangle}^2
+        \abs*{
+            \langle
+                \bm{\Psi}_\mathrm{f},
+                \bm{d}_\mathrm{tot}\slash(e\aB)\bm{\Psi}_\mathrm{i}
+            \rangle
+        }^2
+        =
+        \sum^{j'}_{m'_j=-j'}
+        \frac{2}{3} \bar{E}_\mathrm{f,i}
+        \abs*{
+            \langle
+                \bm{\Psi}_\mathrm{f},
+                g_\mathrm{d}(r)\bm{r}\slash\aB\bm{\Psi}_\mathrm{i}
+            \rangle
+        }^2
     \,,
     \end{equation}
     with the energy difference
-    $\EH\bar{E}_\mathrm{f,i}=E_\mathrm{f}-E_\mathrm{i}$. Note that the sum runs
-    over all final $m'_j$ because one is interested in transitions between the
+    $\EH\bar{E}_\mathrm{f,i}=E_\mathrm{f}-E_\mathrm{i}$ and the total dipole
+    moment $\bm{d}_\mathrm{tot}$ given in
+    Eq.~\eqref{eq:DipoleOperatorCorrected}. Note that the sum runs over all
+    final $m'_j$ because one is interested in transitions between the
     fine-structure states without selecting Zeeman sub-levels. The oscillator
     strength is a measure for how strongly the induced Hertzian (electric)
     dipole oscillates: the radiation power is large for spatially large dipoles
@@ -1415,7 +1431,10 @@
         f_{\mathrm{i}\to\mathrm{f}}
         =
         \frac{4\pii}{3} \frac{2}{3} \bar{E}_\mathrm{f,i}
-        \langle{r}R_\mathrm{f},r^2\slash\aB{r}R_\mathrm{i}\rangle^2
+        \langle
+            R_\mathrm{f},
+            (\mathrm{id}\slash\aB) g_\mathrm{d} R_\mathrm{i}
+        \rangle^2
         \sum^{j'}_{m'_j=-j'}
         \sum^1_{q=-1}
         \abs*{\langle\bm{\Phi}_\mathrm{f},Y_{1,q}\bm{\Phi}_\mathrm{i}\rangle}^2
@@ -1439,10 +1458,15 @@
     from \cite[p.~236,259]{varshalovic1988} one can compute the sums over $q$
     and $m'_j$ in the expression for the oscillator strength. This yields
     \begin{equation}\label{eq:OscillatorStrengthSimplified}
-        \sum_{m'_j} f_{\mathrm{i}\to\mathrm{f}}
+        f_{\mathrm{i}\to\mathrm{f}}
         =
         \frac{2}{3} \bar{E}_\mathrm{f,i}
-        \abs*{\langle r R_{n',l',s,j'}, r\slash\aB R_{n,l,s,j} \rangle}^2
+        \abs*{
+            \langle
+                R_{n',l',s,j'},
+                (\mathrm{id}\slash\aB) g_\mathrm{d} R_{n,l,s,j}
+            \rangle
+        }^2
         a_l
     \,, \
         a_l
@@ -1451,14 +1475,15 @@
         \bigg\{\mqty{l & s & j \\ j' & 1 & l'}\bigg\}^2
     \,,
     \end{equation}
-    where $l_\mathrm{max}=\mathrm{max}(l,l')$. There are only six transitions
-    for which $a_l$ is non-zero. Using relations from
-    \cite[p.~298,300]{varshalovic1988} one arrives at the results shown in
-    Tab.~\ref{tab:AngularFactors}. With this it is now straight forward to
-    compute the oscillator strengths numerically with a computer program. As a
-    final remark, note that the oscillator strength does not depend on $m_j$,
-    i.e., after summing over final states, the oscillators for different $m_j$
-    all have the same strength.
+    where $l_\mathrm{max}=\mathrm{max}(l,l')$. The radial matrix element in
+    Eq.~\eqref{eq:OscillatorStrengthSimplified} can be computed with the
+    function \texttt{alkcalc\_rdip}. There are only six transitions for which
+    $a_l$ is non-zero. Using relations from \cite[p.~298,300]{varshalovic1988}
+    one arrives at the results shown in Tab.~\ref{tab:AngularFactors}. With this
+    it is now straightforward to compute the oscillator strengths numerically
+    with a computer program. As a final remark, note that the oscillator
+    strength does not depend on $m_j$, i.e., after summing over final states,
+    the oscillators for different $m_j$ all have the same strength.
 
     %%% TABLE
     \TabAngularFactors
@@ -1490,11 +1515,16 @@
         \frac{\EH}{\hbar} \frac{4}{3} \alpha^3 \bar{E}^3_\mathrm{i,f}
         \sum_{u=x,y,z}
         \abs*{
-            \langle\bm{\Psi}_\mathrm{f},r_u\slash\aB\bm{\Psi}_\mathrm{i}\rangle
+            \langle
+                \bm{\Psi}_\mathrm{f},
+                d_{\mathrm{tot},u}\slash(e\aB)\bm{\Psi}_\mathrm{i}
+            \rangle
         }^2
-    \,.
+    \,,
     \end{equation}
-    In terms of oscillator strengths one obtains
+    where $d_{\mathrm{tot},u}$ is the component $u=x,y,z$ of the total dipole
+    operator \eqref{eq:DipoleOperatorCorrected}. In terms of the oscillator
+    strengths $f_{\mathrm{i}\to\mathrm{f}}$ one obtains
     \begin{equation}\label{eq:SpontaneousRate}
         A_\mathrm{i}
         =
@@ -1511,7 +1541,7 @@
 
     At sufficiently high temperatures the spectral density of the environment
     cannot be neglected. To approximate the spectral density of the environment
-    one can employ Plank's famous formula \cite{plank1901} for the spectral
+    one can employ Planck's famous formula \cite{planck1901} for the spectral
     density of a black-body. This yields an average number of photons at
     frequency $\omega$ and temperature $T$:
     \begin{equation}
@@ -1542,7 +1572,7 @@
         n(E_\mathrm{f,i}\slash\hbar,T)
     \,,
     \end{equation}
-    where each sum is restricted to quantum numbers for the summands are
+    where each sum is restricted to quantum numbers for which the summands are
     positive. This entails that the first sum runs only over final states with
     lower energy compared to the initial state; this describes the emission of
     photons. The second sum runs solely over final states with larger energy
@@ -1716,7 +1746,7 @@
         Eq.~\eqref{eq:RadialMatrixElement}]. It is the user's responsibility to
         ensure that the integral associated to the desired matrix element
         exists. In case it does not, the returned value is wrong and no error is
-        thrown. $\mathrm{^1H}$ (Hydrogen atom) and $\mathrm{^2He^+}$ (Helium
+        thrown. $\mathrm{^1H}$ (Hydrogen atom) and $\mathrm{^4He^+}$ (Helium
         ion) can be used to benchmark atoms and ions, respectively.
     }
         \sdocarg{char *species}{
