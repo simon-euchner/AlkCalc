@@ -77,6 +77,16 @@ cdef extern from "alkcalc.h":
             double,
     )
 
+    double alkcalc_rdip(
+            const char *,
+            int32_t,
+            int32_t,
+            double,
+            int32_t,
+            int32_t,
+            double,
+    )
+
     alkcalc_cg alkcalc_cj1m1j2m2jmj(
             double, double, double, double, double, double
     )

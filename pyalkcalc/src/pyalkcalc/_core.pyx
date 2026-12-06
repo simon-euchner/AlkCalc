@@ -61,6 +61,18 @@ cpdef double _rp_core(
     cdef const char *species_c = <const char *>species
     return alkcalc_rp(species_c, nb, lb, jb, p, nk, lk, jk)
 
+cpdef double _rdip_core(
+        bytes species,
+        int32_t nb,
+        int32_t lb,
+        double jb,
+        int32_t nk,
+        int32_t lk,
+        double jk,
+):
+    cdef const char *species_c = <const char *>species
+    return alkcalc_rdip(species_c, nb, lb, jb, nk, lk, jk)
+
 cpdef double _fitof_core(
         bytes species,
         int32_t ni,

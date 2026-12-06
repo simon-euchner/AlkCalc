@@ -12,6 +12,7 @@ from ._core import (
         _StateCore,
         _fnlsj_eval_core,
         _rp_core,
+        _rdip_core,
         _CGCore,
         _SpinorUncoupledBasis,
         _SpinorCoupledBasis,
@@ -44,7 +45,7 @@ class State:
     l : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1.
     j : float
-        Total angular momentum quantum number j = |l - 1 / 2| or |l + 1 / 2|.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2.
     k : int
         Order of B-splines.
     Nks : int
@@ -59,9 +60,9 @@ class State:
         Here, tmax is the maximally considered radius rmax = tmax * aB, where aB
         is Bohr's radius.
     h : NDArray[float64]
-        Step sizes. This is a numpy array of length N - 1 with entries
-        h[i] = t[d + i] - t[d + i - 1], i = 1, ..., N - 1. Here, d = k - 1 is
-        the degree of the B-splines.
+        Step sizes. This is a numpy array of length N - 1 with entries h[i] =
+        t[d + i] - t[d + i - 1], i = 1, ..., N - 1. Here, d = k - 1 is the
+        degree of the B-splines.
     fnlsj : NDArray[float64]
         Values of the radial eigenstate. This is a numpy array which contains
         the coefficients fi, i = 0, ..., Nbs - 1, representing the radial
@@ -161,7 +162,7 @@ def energy(species: str, n: int, l: int, j: float) -> float:
     l : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1.
     j : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2|.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2.
 
     Returns
     -------
@@ -192,7 +193,7 @@ def state(species: str, n: int, l: int, j: float, result: str = "f") -> State:
     l : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1.
     j : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2|.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2.
     result : str, optional
         Character for deciding if discretisation data is returned. If it is
         `"f"` (full), the full result is returned. If result is `"p"` (partial),
@@ -245,7 +246,7 @@ def state_eval(
     l : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1.
     j : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2|.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2.
     tevals : NDArray[float64]
         Array with points t in [0, `tmax`] at which to evaluate `fnlsj`. This
         array must have shape `(*,)`.
@@ -277,33 +278,85 @@ def radial_matrix_element(
 
     Parameters
     ----------
+    species : str
+        String to specify atom/ion species, e.g., 1H for Hydrogen, or 88SR+ for
+        the 88Sr+ ion.
     nb : int
         Principal quantum number of bra.
     lb : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1 of bra.
     jb : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2| of bra.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 of bra.
     p : float
-        Power of radius operator. For instance, if `p` is zero, the overlap
-        between the radial eigenstates is calculated, or if `p` is unity, the
-        radial dipole matrix element.
+        Power of radius operator. When `p` is zero, the overlap between the
+        radial eigenstates is calculated.
     nk : int
         Principal quantum number of ket.
     lk : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1 of ket.
     jk : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2| of
-        ket.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 of ket.
 
     Returns
     -------
     float
-        Radial matrix element <R', r**p R> of power `p`. Here, R' and R are the
-        radial eigenstates (bra and ket) with the associated quantum numbers
-        (nb, lb, jb) and (nk, lk, jk).
+        Radial matrix element <R', r**p R> of power `p` in units of Bohr's
+        radius to the power `p`. Here, R' and R are the radial eigenstates (bra
+        and ket) with the associated quantum numbers (`nb`, `lb`, `jb`) and
+        (`nk`, `lk`, `jk`).
     """
     species_ascii = species.encode("ascii")
     return _rp_core(species_ascii, nb, lb, jb, p, nk, lk, jk)
+
+def radial_dipole_matrix_element(
+        species: str,
+        nb: int,
+        lb: int,
+        jb: float,
+        nk: int,
+        lk: int,
+        jk: float,
+) -> float:
+    """
+    Radial dipole matrix element.
+
+    This is the radial dipole matrix element of the atom or ion. It includes a
+    correction from the fact that the valence electron induces a dipole moment
+    in the effective nucleus (see theory/theory.pdf for details) and thereby
+    changes the overall dipole moment. If the entry `RCD` in
+    interface/species.dat is less than or equal to zero, the correction is
+    switched off and the result equals that of `radial_matrix_element` with `p`
+    set to unity.
+
+    Parameters
+    ----------
+    species : str
+        String to specify atom/ion species, e.g., 1H for Hydrogen, or 88SR+ for
+        the 88Sr+ ion.
+    nb : int
+        Principal quantum number of bra.
+    lb : int
+        Orbital angular momentum quantum number l = 0, 1, ..., n - 1 of bra.
+    jb : float
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 of bra.
+    nk : int
+        Principal quantum number of ket.
+    lk : int
+        Orbital angular momentum quantum number l = 0, 1, ..., n - 1 of ket.
+    jk : float
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 of ket.
+
+    Returns
+    -------
+    float
+        Radial dipole matrix element <R', r * gd(r) R> in units of Bohr's
+        radius. Here, R' and R are the radial eigenstates (bra and ket) with the
+        associated quantum numbers (`nb`, `lb`, `jb`) and (`nk`, `lk`, `jk`) and
+        the function gd accounts for the (induced) dipole moment of the
+        effective nucleus (see theory/theory.pdf for details).
+    """
+    species_ascii = species.encode("ascii")
+    return _rdip_core(species_ascii, nb, lb, jb, nk, lk, jk)
 
 def clebsch_gordan_coefficient(
         j1: float,
@@ -334,8 +387,8 @@ def clebsch_gordan_coefficient(
     result : str
         If `result` is `"analytic"`, an instance of the dataclass `CG` is
         returned and the Clebsch-Gordan coefficient is returned analytically. If
-        `result` is `"numeric"` the Clebsch-Gordan coefficient is returned as
-        a real number.
+        `result` is `"numeric"` the Clebsch-Gordan coefficient is returned as a
+        real number.
 
     Returns
     -------
@@ -464,7 +517,7 @@ def oscillator_strength(
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1 of initial
         state.
     ji : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2| of
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 of
         final state.
     nf : int
         Principal quantum number of initial state.
@@ -472,17 +525,17 @@ def oscillator_strength(
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1 of final
         state.
     jf : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2| of
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2 of
         final state.
 
     Returns
     -------
     float
         Oscillator strength between the fine-structure states associated to the
-        initial and final state with quantum numbers (ni, li, ji) and
-        (nf, lf, jf), respectively. Note that this result is obtained after
-        summation over mjf. Because of this, the oscillator strength is the same
-        for all mji. Therefore, mji is not an argument here.
+        initial and final state with quantum numbers (ni, li, ji) and (nf, lf,
+        jf), respectively. Note that this result is obtained after summation
+        over mjf. Because of this, the oscillator strength is the same for all
+        mji. Therefore, mji is not an argument here.
     """
     species_ascii = species.encode("ascii")
     return _fitof_core(species_ascii, ni, li, ji, nf, lf, jf)
@@ -509,20 +562,20 @@ def lifetime(
         Principal quantum number.
     dn : int
         At finite temperature, decay also takes place to states with higher
-        energy. The number `dn` specifies how many states, with energy above
-        the requested one, are are taken into account for calculating the
-        lifetime. For instance, if `dn` is 5, decay up to (and including) states
-        with n+5 is considered.
+        energy. The number `dn` specifies how many states, with energy above the
+        requested one, are taken into account for calculating the lifetime. For
+        instance, if `dn` is 5, decay up to (and including) states with n+5 is
+        considered.
     l : int
         Orbital angular momentum quantum number l = 0, 1, ..., n - 1.
     j : float
-        Total angular momentum quantum number j = |l - 1 / 2|, |l + 1 / 2|.
+        Total angular momentum quantum number j = |l - 1 / 2|, l + 1 / 2.
 
     Returns
     -------
     float
-        Lifetime of the fine-structure state with quantum numbers n, l, s =
-        1 / 2, and j in nanoseconds.
+        Lifetime of the fine-structure state with quantum numbers n, l, s = 1 /
+        2, and j in nanoseconds.
     """
     species_ascii = species.encode("ascii")
     return _tau_core(T, species_ascii, n, dn, l, j)
