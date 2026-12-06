@@ -1295,11 +1295,11 @@
         \bm{d}_\mathrm{tot}
         \approx
         -e\bm{r}
-        \bigg[
+        \bigg(
             1
             -
             \frac{\alpha_\mathrm{d}}{4\pii\varepsilon_0r^3}
-        \bigg]
+        \bigg)
     \,.
     \end{equation}
     Since $\alpha_\mathrm{d}>0$, the induced dipole moment points opposite to
@@ -1786,9 +1786,63 @@
             Total angular momentum quantum number of ket, $j$.
         }
         \sdocret{double rp}{
-            $r^{n,l,s,j;n',l',s',j'}_p$ in Eq.~\eqref{eq:RadialMatrixElement} in
+            $r^{n',l',s,j';n,l,s,j}_p$ in Eq.~\eqref{eq:RadialMatrixElement} in
             units of $\aB^p$, where $\aB$ is Bohr's radius. Quantum numbers with
             a prime correspond to the bra, and the ones without one, to the ket.
+        }
+    \end{sdocfun}
+
+    \begin{sdocfun}
+    {
+        alkcalc\tus{rdip}
+    }{
+        Radial dipole matrix element including the core-polarisation
+        correction, i.e., the radial matrix element in
+        Eq.~\eqref{eq:OscillatorStrengthSimplified} [see also
+        Eq.~\eqref{eq:DipoleOperatorCorrected}]. The polarisability
+        $\alpha_\mathrm{d}$ of the effective nucleus and the cutoff radius
+        $r^{(\mathrm{d})}_\mathrm{c}$ are read from
+        \texttt{interface/species.dat} (entries \texttt{ALPHAD} and
+        \texttt{RCD}). Setting $r^{(\mathrm{d})}_\mathrm{c}\leq0$ in this file
+        switches the core-polarisation correction off and the result equals that
+        of \texttt{alkcalc\_rp} with $p=1$.
+    }
+        \sdocarg{char *species}{
+            String to specify atom/ion species, e.g., \texttt{1H} for Hydrogen,
+            or \texttt{88SR+} for the $\mathrm{^{88}Sr^+}$ ion.
+        }
+        \sdocarg{int32\tus{t} nb}{
+            Principal quantum number of bra.
+        }
+        \sdocarg{int32\tus{t} lb}{
+            Orbital angular momentum quantum number $l=0,1,\dots,n-1$ of bra.
+        }
+        \sdocarg{double sb}{
+            Electron spin quantum number. Not an argument, as $s=1\slash{2}$ is
+            always assumed.
+        }
+        \sdocarg{double jb}{
+            Total angular momentum quantum number of bra, $j$.
+        }
+        \sdocarg{int32\tus{t} nk}{
+            Principal quantum number of ket.
+        }
+        \sdocarg{int32\tus{t} lk}{
+            Orbital angular momentum quantum number $l=0,1,\dots,n-1$ of ket.
+        }
+        \sdocarg{double sk}{
+            Electron spin quantum number. Not an argument, as $s=1\slash{2}$ is
+            always assumed.
+        }
+        \sdocarg{double jk}{
+            Total angular momentum quantum number of ket, $j$.
+        }
+        \sdocret{double rdip}{
+            $\langle R_{n',l',s,j'},(\mathrm{id}\slash\aB)g_\mathrm{d}
+            R_{n,l,s,j}\rangle$ in units of $\aB$, where $\aB$ is Bohr's
+            radius. Quantum numbers with a prime correspond to the bra, and the
+            ones without one, to the ket. The function $g_\mathrm{d}$ is defined
+            in Eq.~\eqref{eq:DipoleOperatorCorrected}.
         }
     \end{sdocfun}
 
