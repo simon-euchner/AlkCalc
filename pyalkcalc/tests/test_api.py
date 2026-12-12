@@ -34,7 +34,7 @@ from pyalkcalc import (
 ### different species (e.g., "88SR+"), change this value. Note: Data for this
 ### species must be present in the AlkCalc installation, otherwise the C library
 ### will exit and terminate the test process.
-TEST_SPECIES = "40CA+"
+TEST_SPECIES = "1H"
 
 
 # ==============================================================================

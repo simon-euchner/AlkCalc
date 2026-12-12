@@ -13,7 +13,7 @@ authors = [
 maintainers = [
   {name = "Simon Euchner", email = "euchner.se@gmail.com"}
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.4.4",
 ]
