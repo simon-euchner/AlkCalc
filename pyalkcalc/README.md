@@ -26,7 +26,7 @@ directory.
 >
 > 1. *AlkCalc* must be compiled, and the shared library (libalkcalc.so) and the
 >    header (alkcalc.h) must be available system-wide (or the paths to them must
->    must be set via `LIBRARY_PATH` and `LD_LIBRARY_PATH` for the library, and
+>    be set via `LIBRARY_PATH` and `LD_LIBRARY_PATH` for the library, and
 >    `CPATH` for the header).
 >
 > 2. The eigenenergy and radial eigenstate data for the atom or ion species of
