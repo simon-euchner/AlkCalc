@@ -7,6 +7,9 @@
 
 ### Variables
 
+# Shell
+SHELL := /bin/bash
+
 # Compiler and Linker (GNU C compiler and linker)
 CC = gcc
 LD = gcc

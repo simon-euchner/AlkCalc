@@ -7,6 +7,9 @@
 
 ### Variables
 
+# Shell
+SHELL := /bin/bash
+
 # Timestamp
 TMSTMP := $(shell date +"%d%m%Y%H%M%S%9N")
 

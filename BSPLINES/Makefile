@@ -7,6 +7,9 @@
 
 ### Variables
 
+# Shell
+SHELL := /bin/bash
+
 # Compiler and Linker (GNU FORTRAN compiler and linker)
 GF = gfortran
 LD = gfortran
