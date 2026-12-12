@@ -14,6 +14,7 @@ from pyalkcalc import (
         state,
         state_eval,
         radial_matrix_element,
+        radial_dipole_matrix_element,
         clebsch_gordan_coefficient,
         spinor_uncoupled_basis,
         spinor_coupled_basis,
@@ -77,6 +78,14 @@ def test_radial_matrix_element_data():
             TEST_SPECIES, 4, 0, .5, 0., 4, 0, .5
     )
     assert pytest.approx(overlap, abs=1e-2) == 1.
+
+def test_radial_dipole_matrix_element_data():
+    """
+    Test radial dipole matrix element (4S -> 4P).
+    """
+    rdip = radial_dipole_matrix_element(TEST_SPECIES, 4, 0, .5, 4, 1, 1.5)
+    assert isinstance(rdip, float)
+    assert np.isfinite(rdip)
 
 def test_oscillator_strength_data():
     """

@@ -263,6 +263,12 @@ static void test_radial_matrix_elements(void) {
     check("|<2P|R**(+1)|3D>|",
           fabs(alkcalc_rp(SPECIES, 2, 1, 1.5, 1., 3, 2, 2.5)),
           165888. * sqrt(5.) / 78125., TOL_RFS);
+
+    /* Core-polarisation-corrected dipole matrix element: switched off for 1H *
+     * (RCD <= 0), hence it must be identical to the 'bare' one               */
+    check("<1S|RDIP|2P> - <1S|R|2P>",
+          alkcalc_rdip(SPECIES, 1, 0, .5, 2, 1, 1.5)
+          - alkcalc_rp(SPECIES, 1, 0, .5, 1., 2, 1, 1.5), 0., 0.);
 }
 
 /* Radial eigenfunctions fnlsj(t) = t * Rnl(t), t in units of Bohr's radius   *

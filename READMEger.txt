@@ -70,7 +70,7 @@ Einführung.
     mit radialer Symmetrie zu behandeln. Unter anderem ist diese
     Anpassungsfähigkeit der Grund dafür, dass es mit AlkCalc so einfach ist
     sowohl Rydbergzustände in neutralen Atomen, als auch in Ionen, von Haus aus
-    zu behandeln --- man beachte, dass ARC und PairInteraction bis dato für
+    zu behandeln --- man beachte, dass ARC und PairInteraction (Stand 2026) für
     neutrale Rydbergatome ausgelegt sind. Um die Schnittstelle sauber und
     einfach zu halten, sind alle Parameter der parametrischen Modellpotentiale
     in einer einzigen Textdatei gesammelt. Tatsächlich werden sämtliche zu
@@ -257,6 +257,17 @@ Erzeugung der Daten.
               so nimmt AlkCalc an, dass das wasserstoffartige Gesetz gilt (d. h.
               nl = l + 1).
 
+          (6) Jede Art muss den Eintrag rcd (unmittelbar nach EGS) enthalten.
+              Diese Größe ist der Abschneideradius der Korrektur des
+              Dipoloperators für die Polarisation des Atomrumpfes (siehe
+              Abschnitt "Wichtige weitere Hinweise" sowie theory/theory.pdf).
+              Ist kein Wert bekannt, so setzen Sie rcd auf -1.0 (oder allgemein
+              auf einen Wert <= 0), wodurch die Korrektur nicht berücksichtigt
+              wird. Man beachte, dass rcd bei der Datenerzeugung durch AlkCalc
+              nicht verwendet wird, das heißt, rcd kann jederzeit geändert
+              werden, ohne dass die Eigenenergien und radialen Eigenzustände neu
+              berechnet werden müssen.
+
     2. Öffnen Sie die Datei settings.c und legen Sie die Parameter fest. Die
        Kennung (z. B. RB für Rubidium) der Art X wird in species.dat festgelegt.
        Ein besonders wichtiger Parameter, offset, muss von Hand und mit etwas
@@ -388,6 +399,26 @@ Wichtige weitere Hinweise.
       auszukommentieren). Bitte beachten Sie dazu auch die im Quellkode gegebene
       Erklärung.
 
+    - Die mit alkcalc_rdip berechneten radialen Dipolmatrixelemente enthalten
+      eine Korrektur, die von der Polarisation des Atomrumpfes durch das
+      Valenzelektron herrührt. Um diese Korrektur zu bestimmen, folgt AlkCalc
+      dem Vorgehen aus Verw. [Mar1994]: Der radiale (Dipol-)Operator r wird
+      ersetzt durch
+
+          r -> r - (alphad / r**2) * (1 - exp(-(r / rcd)**3)) ,
+
+      wobei alphad die statische Dipolpolarisierbarkeit des Rumpfes und rcd
+      ein Abschneideradius ist. Beide Größen sind in interface/species.dat
+      angegeben. Das korrigierte Dipolmatrixelement wird von alkcalc_fitof
+      (Oszillatorstärken) und alkcalc_tau (Lebensdauern) verwendet. Die Funktion
+      alkcalc_rp berechnet stets das UNKORRIGIERTE Matrixelement von r**p. Für
+      rcd <= 0 wird die Korrektur nicht berücksichtigt, und alkcalc_rdip liefert
+      denselben Wert wie alkcalc_rp mit p = 1. Angaben zu den verwendeten Werten
+      von alphad und rcd sowie eine Erörterung der Wichtigkeit der Korrektur
+      finden sich in theory/theory.pdf. Für 1H und 4HE+ verschwindet die
+      Korrektur. Daher ist für beide Arten in der Voreinstellung rcd = -1.0
+      gesetzt.
+
     - AlkCalc enthält das Wasserstoffatom (1H) und das Heliumion (4HE+), beide
       mit Russell-Saunders-Kopplung (LS) und, in der Voreinstellung, mit
       Massenfaktor C = 1. Diese beiden Arten dienen dazu, Ergebnisse sowohl für
@@ -434,12 +465,12 @@ Verweise.
 
     [Sib2017] N. Šibalić, J. D. Pritchard, C. S. Adams, and K. J. Weatherill,
               "ARC: An open-source library for calculating properties of alkali
-              Rydberg atoms", Comput. Phys. Commun. 220, 319–-331 (2017)
+              Rydberg atoms", Comput. Phys. Commun. 220, 319--331 (2017)
 
     [Web2017] S. Weber, C. Tresp, H. Menke, A. Urvoy, O. Firstenberg,
               H. P. Büchler, and S. Hofferberth, "Calculation of Rydberg
-              interaction potentials", J. Phys. B: At. Mol. Opt. Phys. 50 133001
-              (2017)
+              interaction potentials", J. Phys. B: At. Mol. Opt. Phys. 50,
+              133001 (2017)
 
     [Don1987] J. J. Dongarra and E. Grosse, "Distribution of Mathematical
               Software via Electronic Mail", Commun. ACM 30, 403--407 (1987)
@@ -448,7 +479,7 @@ Verweise.
               URL: https://www.gnu.org/software/libc/
 
     [GCC]     "GCC, The GNU Compiler Collection", Free Software Foundation,
-              URL: https://gcc.gnu.org/software/gcc/
+              URL: https://gcc.gnu.org/
 
     [C99]     "INTERNATIONAL STANDARD ISO/IEC 9899:1999(E)" (American National
               Standard Institute, New York, 1999) 2. Aufl.

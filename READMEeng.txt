@@ -60,15 +60,15 @@ Introduction.
     Further, not relying on quantum defect theory grants AlkCalc the power to
     solve essentially any problem with radial symmetry. This flexibility is one
     reason why it is so simple to employ AlkCalc for both Rydberg states in
-    neutral atoms AND atomic ions --- note that ARC and PairInteraction, up to
-    date, are designed for neutral Rydberg atoms. To keep the interface clean
+    neutral atoms AND atomic ions --- note that ARC and PairInteraction (as of
+    2026) are designed for neutral Rydberg atoms. To keep the interface clean
     and simple, all parameters associated with the parametric model potentials
     are collected in a single text file. In fact, all data associated with
     AlkCalc is stored in plain text files, which has the advantage of not
     introducing additional software requirements for reading binary data formats
-    and alike.
+    and the like.
 
-        Ultimately, AlkCalc is for researcher who values transparent software:
+        Ultimately, AlkCalc is for researchers who value transparent software:
     nothing is 'hidden', everything is laid out plainly, no unnecessarily
     complicated data formats are used (plain text files only), and the software
     remains simple and lightweight while still being complete --- complete in
@@ -227,6 +227,16 @@ Data generation.
               quantum number is not supplied explicitly in species.dat, AlkCalc
               internally assumes the Hydrogenic law (i.e., nl = l + 1).
 
+          (6) Every species must contain the entry rcd (directly after EGS).
+              This quantity is the cutoff radius of the core-polarisation
+              correction to the dipole operator (please see the section
+              'Important additional information' and theory/theory.pdf). If no
+              value is known, set rcd to -1.0 (or generally <= 0), which
+              switches the correction off. Note that rcd is not used for the
+              data generation part of AlkCalc, i.e., it can be changed at any
+              time without regenerating the eigenenergies and radial
+              eigenstates.
+
     2. Open the file settings.c and set the parameters. The species identifier
        referring to species X is defined in species.dat. One particularly
        important parameter, offset, must be chosen manually and with some care.
@@ -252,7 +262,7 @@ Data generation.
        condition number of the mass matrix of the generalised eigenvalue problem
        (see theory/theory.pdf). This is only meant as an indicator, not an exact
        mathematical bound, of the potential loss of precision, assuming that the
-       Hamiltonian itself is well conditioned. Even so, it is useful for
+       Hamiltonian itself is well-conditioned. Even so, it is useful for
        choosing the order of the B-splines, k, and the number of knots without
        multiplicities, N. As a rule of thumb, one loses roughly log10(kappa)
        digits, where kappa is the condition number of the mass matrix M (see
@@ -346,6 +356,24 @@ Important additional information.
       to uncommenting one line (and commenting out another) in the file
       src/potential.c (see also the explanation given there).
 
+    - Radial dipole matrix elements computed with alkcalc_rdip are corrected for
+      the polarisation of the atomic core by the valence electron. For this,
+      AlkCalc follows the approach from Ref. [Mar1994]: the radial (dipole)
+      operator r is replaced by
+
+          r -> r - (alphad / r**2) * (1 - exp(-(r / rcd)**3)) ,
+
+      where alphad is the static dipole polarisability of the core and rcd is a
+      cutoff radius, both given in interface/species.dat. The corrected dipole
+      matrix element is used by alkcalc_fitof (oscillator strengths) and
+      alkcalc_tau (lifetimes). The function alkcalc_rp always computes the
+      UNCORRECTED matrix element of r**p. For rcd <= 0 the correction is
+      ignored, and alkcalc_rdip returns the same value as alkcalc_rp with p = 1.
+      For information on the values used for alphad and rcd and a discussion of
+      the relevance of the correction please see theory/theory.pdf. For 1H and
+      4HE+ the correction is zero. Therefore, the default is rcd = -1.0 for both
+      species.
+
     - AlkCalc includes the Hydrogen atom (1H) and the Helium ion (4HE+), both
       with Russell-Saunders (LS) coupling and, by default, NO mass correction.
       These species are provided to benchmark results for both atoms and ions.
@@ -355,11 +383,10 @@ Important additional information.
       sufficient to compare the eigenenergies to the analytical result for 1H
       and 4HE+, even without considering LS coupling.
 
-    - By default, AlkCalc uses for the knots for the B-splines step sizes, i.e.,
-      distances between consecutive knots, that increase linearly over the
-      interval [0, rmax]. This can be adjusted by modifying the function step in
-      src/eigensolver.c. More information can be found directly in the
-      corresponding source code.
+    - By default, AlkCalc uses step sizes (distances between consecutive knots)
+      that increase linearly over the interval [0, rmax]. This can be adjusted
+      by modifying the function step in src/eigensolver.c. More information can
+      be found directly in the corresponding source code.
 
     - All ion masses given in the file interface/species.dat are the full atom's
       mass MINUS the mass of the removed electron(s).
@@ -371,7 +398,7 @@ Important additional information.
       numerical value it is understood that the integer 2 * j is taken to be
       equal to floor(2.0 * j + 0.5). The floor function is defined as floor(x) =
       k in the non-negative integers (x real number), where k is the unique
-      integer such that x lais within the half-open interval [k, k + 1). In
+      integer such that x lies within the half-open interval [k, k + 1). In
       practice, this means that for any j in [0.25, 0.75) AlkCalc internally
       uses j = 1 / 2, for any j in [1.25, 1.75) AlkCalc internally uses j =
       3 / 2, and so on.
@@ -390,20 +417,20 @@ References.
 
     [Sib2017] N. Šibalić, J. D. Pritchard, C. S. Adams, and K. J. Weatherill,
               'ARC: An open-source library for calculating properties of alkali
-              Rydberg atoms', Comput. Phys. Commun. 220, 319–-331 (2017)
+              Rydberg atoms', Comput. Phys. Commun. 220, 319--331 (2017)
 
     [Web2017] S. Weber, C. Tresp, H. Menke, A. Urvoy, O. Firstenberg, H. P.
               Büchler, and S. Hofferberth, 'Calculation of Rydberg interaction
-              potentials', J. Phys. B: At. Mol. Opt. Phys. 50 133001 (2017)
+              potentials', J. Phys. B: At. Mol. Opt. Phys. 50, 133001 (2017)
 
     [Don1987] J. J. Dongarra and E. Grosse, 'Distribution of Mathematical
               Software via Electronic Mail', Commun. ACM 30, 403--407 (1987)
 
     [GLC]     'The GNU C Library (glibc)', Free Software Foundation, URL:
-              https://www.gnu.org/software/libc/
+              https://www.gnu.org/
 
     [GCC]     'GCC, The GNU Compiler Collection', Free Software Foundation, URL:
-              https://gcc.gnu.org/software/gcc/
+              https://gcc.gnu.org/
 
     [C99]     'INTERNATIONAL STANDARD ISO/IEC 9899:1999(E)' (American National
               Standard Institute, New York, 1999) 2nd ed.

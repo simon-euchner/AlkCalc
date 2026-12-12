@@ -58,7 +58,7 @@
  *     rpar[4], rc     : Cut-off radius, see theory/theory.pdf, units of aB   *
  *     rpar[5], alphaD : Polarisability, see theory/theory.pdf, units of      *
  *                       me * e**2 * aB**4 / hbar**2                          *
- *     rpar[6], M      : Total mass of atom/ion, units of me                  *
+ *     rpar[6], M      : Total mass of atom/ion, units of Dalton [u]          *
  *     rpar[7], C      : Mass correction, see theory/theory.pdf               *
  *     rpar[8], j      : Total angular momentum quantum number (This is the   *
  *                       j-value from the global variable settings, but       *
