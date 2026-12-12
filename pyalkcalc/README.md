@@ -24,8 +24,11 @@ directory.
 >   installed and set up on your system.**
 > Without it, *pyalkcalc* will not work. In particular:
 >
-> 1. *AlkCalc* must be compiled and the shared library must be available
->    system-wide (or on your `LD_LIBRARY_PATH`).
+> 1. *AlkCalc* must be compiled, and the shared library (libalkcalc.so) and the
+>    header (alkcalc.h) must be available system-wide (or the paths to them must
+>    must be set via `LIBRARY_PATH` and `LD_LIBRARY_PATH` for the library, and
+>    `CPATH` for the header).
+>
 > 2. The eigenenergy and radial eigenstate data for the atom or ion species of
 >    interest must have been generated beforehand using the data generation
 >    pipeline of *AlkCalc*. See the *AlkCalc* README and `theory/theory.pdf` for
@@ -33,7 +36,7 @@ directory.
 
 *pyalkcalc* itself requires:
 
-- Python >= 3.10
+- Python >= 3.11
 - NumPy
 - Cython (build only)
 
